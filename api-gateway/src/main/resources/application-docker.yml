@@ -1,0 +1,14 @@
+spring:
+  config:
+    import: optional:configserver:http://config-service:8888
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://keycloak:8080/realms/conferencehub
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://discovery-service:8761/eureka
+

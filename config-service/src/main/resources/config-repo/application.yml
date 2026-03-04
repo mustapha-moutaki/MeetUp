@@ -1,0 +1,7 @@
+# Commentaire: configuration commune optionnelle servie par config-service.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus
+
