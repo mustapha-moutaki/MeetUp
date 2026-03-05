@@ -55,33 +55,15 @@ services:
       KC_DB_URL: jdbc:mysql://mysql:3306/keycloak_db?createDatabaseIfNotExist=true
       KC_DB_USERNAME: root
       KC_DB_PASSWORD: root
+      KC_HOSTNAME: localhost
+      KC_HOSTNAME_PORT: 8084
+      KC_HOSTNAME_STRICT: "false"
     ports:
       - "8084:8080"
     volumes:
       - ./keycloak-service/realm-export.json:/opt/keycloak/data/import/realm-export.json:ro
     depends_on:
       - mysql
-
-  zipkin:
-    image: openzipkin/zipkin:2
-    ports:
-      - "9411:9411"
-
-  prometheus:
-    image: prom/prometheus:v2.54.1
-    volumes:
-      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    ports:
-      - "9090:9090"
-
-  grafana:
-    image: grafana/grafana:11.1.0
-    ports:
-      - "3000:3000"
-    volumes:
-      - grafana_data:/var/lib/grafana
-      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
-
   discovery-service:
     build:
       context: .
@@ -162,5 +144,5 @@ services:
 
 volumes:
   mysql_data:
-  grafana_data:
+
 

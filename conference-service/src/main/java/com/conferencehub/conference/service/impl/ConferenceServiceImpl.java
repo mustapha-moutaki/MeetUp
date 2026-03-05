@@ -10,7 +10,6 @@ import com.conferencehub.conference.feign.KeynoteFeignClient;
 import com.conferencehub.conference.kafka.KafkaEventProducer;
 import com.conferencehub.conference.mapper.ConferenceMapper;
 import com.conferencehub.conference.repository.ConferenceRepository;
-import com.conferencehub.conference.repository.ReviewRepository;
 import com.conferencehub.conference.service.ConferenceService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -24,18 +23,15 @@ import java.util.stream.Collectors;
 public class ConferenceServiceImpl implements ConferenceService {
 
     private final ConferenceRepository repository;
-    private final ReviewRepository reviewRepository;
     private final ConferenceMapper mapper;
     private final KeynoteFeignClient keynoteClient;
     private final KafkaEventProducer eventProducer;
 
     public ConferenceServiceImpl(ConferenceRepository repository,
-            ReviewRepository reviewRepository,
             ConferenceMapper mapper,
             KeynoteFeignClient keynoteClient,
             KafkaEventProducer eventProducer) {
         this.repository = repository;
-        this.reviewRepository = reviewRepository;
         this.mapper = mapper;
         this.keynoteClient = keynoteClient;
         this.eventProducer = eventProducer;
@@ -43,6 +39,19 @@ public class ConferenceServiceImpl implements ConferenceService {
 
     @Override
     public ConferenceResponseDTO createConference(ConferenceRequestDTO dto) {
+        // Validate that all keynotes exist in the Keynote Service before saving
+        if (dto.getKeynoteIds() != null && !dto.getKeynoteIds().isEmpty()) {
+            for (Long keynoteId : dto.getKeynoteIds()) {
+                com.conferencehub.conference.dto.KeynoteDTO keynote = keynoteClient.getKeynoteById(keynoteId);
+                // The fallback returns "Indisponible" if the service is down or if the ID is
+                // not found (404)
+                if (keynote == null || "Indisponible".equals(keynote.getNom())) {
+                    throw new IllegalArgumentException("Impossible de créer la conférence : le keynote de l'ID "
+                            + keynoteId + " n'existe pas ou le service est indisponible.");
+                }
+            }
+        }
+
         Conference conference = mapper.toEntity(dto);
         Conference saved = repository.save(conference);
         eventProducer.sendConferenceCreatedEvent(saved);
@@ -60,9 +69,6 @@ public class ConferenceServiceImpl implements ConferenceService {
 
     @Override
     public void deleteConference(Long id) {
-        if (reviewRepository.existsByConferenceId(id)) {
-            throw new IllegalStateException("Impossible de supprimer une conférence contenant des reviews.");
-        }
         repository.deleteById(id);
     }
 

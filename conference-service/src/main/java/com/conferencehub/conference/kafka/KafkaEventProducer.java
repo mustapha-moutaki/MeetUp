@@ -1,8 +1,6 @@
 package com.conferencehub.conference.kafka;
 
 import com.conferencehub.conference.entity.Conference;
-import com.conferencehub.conference.entity.Inscription;
-import com.conferencehub.conference.entity.Review;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
@@ -32,25 +30,5 @@ public class KafkaEventProducer {
                 .payloadDetails(conference.getStatut().name())
                 .build();
         kafkaTemplate.send("conference-events", event);
-    }
-
-    public void sendReviewSubmittedEvent(Review review) {
-        ConferenceEvent event = ConferenceEvent.builder()
-                .type("REVIEW_SUBMITTED")
-                .conferenceId(review.getConference().getId())
-                .titre(review.getConference().getTitre())
-                .payloadDetails("Review from: " + review.getAuteurEmail() + " Stars: " + review.getStars())
-                .build();
-        kafkaTemplate.send("review-events", event);
-    }
-
-    public void sendParticipantRegisteredEvent(Inscription inscription) {
-        ConferenceEvent event = ConferenceEvent.builder()
-                .type("PARTICIPANT_REGISTERED")
-                .conferenceId(inscription.getConference().getId())
-                .titre(inscription.getConference().getTitre())
-                .payloadDetails(inscription.getParticipantEmail())
-                .build();
-        kafkaTemplate.send("inscription-events", event);
     }
 }

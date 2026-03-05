@@ -75,42 +75,6 @@ public class EventsConsumer {
         }
     }
 
-    @KafkaListener(topics = "review-events", groupId = "notification-group")
-    public void handleReviewEvent(String message) {
-        try {
-            JsonNode node = objectMapper.readTree(message);
-            if ("REVIEW_SUBMITTED".equals(node.get("type").asText())) {
-                Long conferenceId = node.get("conferenceId").asLong();
-                String details = node.get("payloadDetails").asText();
-
-                creerNotification("keynotes_conf" + conferenceId + "@conferencehub.com",
-                        "Nouvelle Review !",
-                        "Une nouvelle review a été soumise : " + details,
-                        TypeEvenement.REVIEW_SUBMITTED, conferenceId);
-            }
-        } catch (Exception e) {
-            System.err.println("Erreur Kafka review-events: " + e.getMessage());
-        }
-    }
-
-    @KafkaListener(topics = "inscription-events", groupId = "notification-group")
-    public void handleInscriptionEvent(String message) {
-        try {
-            JsonNode node = objectMapper.readTree(message);
-            if ("PARTICIPANT_REGISTERED".equals(node.get("type").asText())) {
-                Long conferenceId = node.get("conferenceId").asLong();
-                String titre = node.get("titre").asText();
-                String participantEmail = node.get("payloadDetails").asText();
-
-                creerNotification(participantEmail, "Confirmation d'inscription",
-                        "Vous êtes bien inscrit à la conférence '" + titre + "'.",
-                        TypeEvenement.PARTICIPANT_REGISTERED, conferenceId);
-            }
-        } catch (Exception e) {
-            System.err.println("Erreur Kafka inscription-events: " + e.getMessage());
-        }
-    }
-
     private void creerNotification(String email, String sujet, String contenu, TypeEvenement type, Long refId) {
         Notification notification = Notification.builder()
                 .destinataire(email)

@@ -5,7 +5,8 @@ spring:
     oauth2:
       resourceserver:
         jwt:
-          issuer-uri: http://keycloak:8080/realms/conferencehub
+          issuer-uri: http://localhost:8084/realms/conferencehub
+          jwk-set-uri: http://keycloak:8080/realms/conferencehub/protocol/openid-connect/certs
 
 eureka:
   client:
